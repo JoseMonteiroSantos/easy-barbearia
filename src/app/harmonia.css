@@ -1,0 +1,52 @@
+body { background: #0c0c0c; }
+
+/* Fundos alternados */
+#servicos, #avaliacoes { background: #0c0c0c; color: #deded9; }
+#sobre, #profissionais, #localizacao { background: #141414; color: #deded9; }
+
+/* Títulos no mesmo padrão da Hero */
+:is(#sobre, #servicos, #profissionais, #avaliacoes, #localizacao) h2 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: #deded9;
+}
+:is(#sobre, #servicos, #profissionais, #avaliacoes, #localizacao) h2 span {
+  font-weight: 500;
+  color: #c5c5c1;
+}
+#servicos .eyebrow { color: #c5c5c1; }
+
+/* Textos que eram escuros, agora sobre fundo escuro */
+:is(#servicos, #profissionais, #avaliacoes) [class~="text-[#151515]"] { color: #deded9; }
+:is(#servicos, #profissionais, #avaliacoes) :is([class~="text-[#686868]"], [class~="text-[#555553]"]) { color: #c5c5c1; }
+:is(#servicos, #profissionais, #avaliacoes) :is([class~="text-[#7d7d7a]"], [class~="text-[#929292]"]) { color: #8a8a87; }
+
+/* Cantos retos, como os botões da Hero */
+:is(#sobre, #servicos, #profissionais, #avaliacoes, #localizacao) a[href*="appbarber"] { border-radius: 0; }
+:is(#sobre, #profissionais, #avaliacoes, #localizacao) [class*="rounded-[1.75rem]"] {
+  border-radius: 4px;
+}
+
+/* Serviços */
+#servicos [class~="border-[#d6d6d2]"] { border-color: rgba(255, 255, 255, 0.12); }
+#servicos .grid a:hover { background: #1c1c1c; }
+#servicos .grid a:hover svg { color: #deded9; }
+#servicos a[class~="bg-[#111111]"] { background: #deded9; color: #0c0c0c !important; }
+#servicos a[class~="bg-[#111111]"]:hover { background: #ffffff; }
+#servicos a[class~="bg-[#111111]"] span { color: #0c0c0c !important; }
+#servicos a[class~="bg-[#111111]"] svg { stroke: #0c0c0c; }
+
+/* Equipe */
+#profissionais article { border: 1px solid rgba(255, 255, 255, 0.1); }
+#profissionais button[class~="bg-[#111111]"] { background: #2a2a2a; }
+#profissionais button[class~="bg-[#151515]"] { background: #deded9; }
+#profissionais button[class~="bg-[#c9c9c6]"] { background: rgba(255, 255, 255, 0.22); }
+#profissionais button[class~="border-[#c9c9c6]"] { border-color: rgba(255, 255, 255, 0.22); }
+
+/* Avaliações */
+#avaliacoes [class~="bg-[#111111]"] {
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}

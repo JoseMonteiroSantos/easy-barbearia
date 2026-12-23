@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Inter } from "next/font/google";
 
 import "./globals.css";
+import "./harmonia.css"
 
 const archivo = Archivo({
   subsets: ["latin"],

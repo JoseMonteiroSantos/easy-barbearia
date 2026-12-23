@@ -65,53 +65,62 @@ export default function Hero({ media }: HeroProps) {
           .from(q(".js-line"), { yPercent: 115, duration: 1, stagger: 0.14 }, 0.4)
           .from(q(".js-fade"), { autoAlpha: 0, y: 18, duration: 0.7, stagger: 0.1 }, 0.9);
 
-        // Revelação: cada ferramenta se move junto com a borda da máscara
-        gsap.set(q(".js-top"), { clipPath: "inset(0% 100% 50% 0%)" });
-        gsap.set(q(".js-bottom"), { clipPath: "inset(50% 0% 0% 100%)" });
-        gsap.set(q(".js-ghost"), { opacity: 0.22 });
-        gsap.set(q(".js-trimmer"), { xPercent: -170, autoAlpha: 1 });
-        gsap.set(q(".js-razor"), { xPercent: 220, autoAlpha: 1 });
+        // Golpe em X: ferramentas e máscaras saem do mesmo valor, por isso ficam sincronizadas
+        const [top] = q(".js-top");
+        const [bottom] = q(".js-bottom");
+        const [a] = q(".js-trimmer");
+        const [b] = q(".js-razor");
+        const p = { t: -60 };
+        const render = () => {
+          const k = p.t * 2;
+          gsap.set(top, { clipPath: `polygon(0% 0%, ${k}% 0%, 0% ${k}%)` });
+          gsap.set(bottom, { clipPath: `polygon(100% 0%, ${100 - k}% 0%, 100% ${k}%)` });
+          gsap.set(a, { xPercent: p.t, yPercent: p.t });
+          gsap.set(b, { xPercent: -p.t, yPercent: p.t });
+        };
+        render();
+        gsap.set(q(".js-ghost"), { opacity: 0.18 });
+        gsap.set([a, b], { autoAlpha: 0 });
 
         const reveal = gsap.timeline({
-          defaults: { ease: "none" },
           delay: cinema ? 0 : 0.9,
           scrollTrigger: cinema
-            ? {
-                trigger: q(".js-stage")[0],
-                start: "top top",
-                end: "+=220%",
-                pin: true,
-                scrub: 0.8,
-                anticipatePin: 1,
-              }
+            ? { trigger: q(".js-stage")[0], start: "top top", end: "+=180%", pin: true, scrub: 0.6, anticipatePin: 1 }
             : undefined,
         });
+        const move = (t: number, duration: number, ease: string, at?: number | string) =>
+          reveal.to(p, { t, duration, ease, onUpdate: render }, at);
 
+        // Armar o golpe
+        reveal.to([a, b], { autoAlpha: 1, duration: 0.3 }, 0);
+        move(0, 0.8, "power3.out", 0);
+        move(-14, 0.5, "sine.inOut");
+        // Primeiro golpe até o cruzamento
+        reveal.to(q(".js-trail"), { opacity: 1, duration: 0.2 }, ">");
+        move(50, 0.8, "expo.in", "<");
         reveal
-          // 1ª passagem: máquina, da esquerda para a direita
-          .to(q(".js-trimmer"), { xPercent: 0, duration: 1, ease: "power1.out" }, 0)
-          .to(q(".js-cut-a"), { opacity: 1, duration: 0.2 }, 0.9)
-          .to(q(".js-trimmer"), { xPercent: 100, duration: 2 }, 1)
-          .to(q(".js-top"), { clipPath: "inset(0% 0% 50% 0%)", duration: 2 }, 1)
-          .to(q(".js-cut-a"), { opacity: 0, duration: 0.2 }, 3)
-          .to(q(".js-trimmer"), { xPercent: 240, duration: 0.9, ease: "power1.in" }, 3)
-          // 2ª passagem: navalha, da direita para a esquerda
-          .to(q(".js-razor"), { xPercent: 100, duration: 1, ease: "power1.out" }, 2.4)
-          .to(q(".js-cut-b"), { opacity: 1, duration: 0.2 }, 3.3)
-          .to(q(".js-razor"), { xPercent: 0, duration: 2 }, 3.4)
-          .to(q(".js-bottom"), { clipPath: "inset(50% 0% 0% 0%)", duration: 2 }, 3.4)
-          .to(q(".js-cut-b"), { opacity: 0, duration: 0.2 }, 5.4)
-          .to(q(".js-razor"), { xPercent: -240, duration: 0.9, ease: "power1.in" }, 5.4)
-          // Luz acompanha e a composição se resolve
-          .fromTo(q(".js-sweep"), { xPercent: -70 }, { xPercent: 70, duration: 5.4 }, 0)
-          .to(q(".js-ghost"), { opacity: 0, duration: 0.5 }, 5.4)
-          .to(q(".js-mark"), { scale: 1.07, duration: 1.2, ease: "power2.inOut" }, 5.6)
-          .fromTo(q(".js-halo"), { opacity: 0.15 }, { opacity: 1, duration: 1.2 }, 5.6)
-          .fromTo(q(".js-rule"), { scaleX: 0 }, { scaleX: 1, duration: 1.2 }, 5.8)
-          .to({}, { duration: 0.6 });
+          // Impacto
+          .addLabel("hit")
+          .fromTo(q(".js-flash"), { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.15, immediateRender: false }, "hit")
+          .to(q(".js-flash"), { opacity: 0, scale: 1.5, duration: 0.7, ease: "power2.out" }, "hit+=0.15")
+          .fromTo(q(".js-slash"), { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.35, ease: "expo.out" }, "hit")
+          .to(q(".js-slash"), { opacity: 0, duration: 0.8 }, "hit+=0.5")
+          .to(q(".js-mark"), { keyframes: { x: [0, -14, 11, -7, 4, 0], y: [0, 8, -7, 4, -2, 0] }, duration: 0.5 }, "hit");
+        // O corte atravessa e revela a logo inteira
+        move(150, 1, "power2.inOut", "hit+=0.3");
+        reveal
+          .to([a, b], { autoAlpha: 0, duration: 0.5 }, "<0.4")
+          .to(q(".js-trail"), { opacity: 0, duration: 0.4 }, "<0.3")
+          .to(q(".js-ghost"), { opacity: 0, duration: 0.3 })
+          // Final: ferramentas saem de cena e só a logo fica em destaque
+          .addLabel("lock")
+          .to(q(".js-mark"), { scale: 1.12, duration: 1.2, ease: "power2.inOut" }, "lock")
+          .fromTo(q(".js-halo"), { opacity: 0.15 }, { opacity: 1, duration: 1.2 }, "lock")
+          .fromTo(q(".js-rule"), { scaleX: 0 }, { scaleX: 1, duration: 1.2 }, "lock")
+          .fromTo(q(".js-sweep"), { xPercent: -70 }, { xPercent: 70, duration: reveal.duration() }, 0)
+          .to({}, { duration: 0.4 });
 
-        // No celular e em telas baixas: toca uma vez, mais rápido, sem prender a rolagem
-        if (!cinema) reveal.timeScale(2);
+        if (!cinema) reveal.timeScale(1.4);
       },
       el,
     );
@@ -149,17 +158,29 @@ export default function Hero({ media }: HeroProps) {
                 </div>
               </div>
 
-              {/* A borda esquerda de cada trilho coincide com a borda da máscara */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
+                <div className="absolute inset-0 rotate-45"><span className="js-slash absolute left-[-10%] top-1/2 h-0.5 w-[120%] scale-x-0 bg-[linear-gradient(to_right,transparent,#ffffff,transparent)] shadow-[0_0_20px_4px_rgba(222,222,217,0.5)]" /></div>
+                <div className="absolute inset-0 -rotate-45"><span className="js-slash absolute left-[-10%] top-1/2 h-0.5 w-[120%] scale-x-0 bg-[linear-gradient(to_right,transparent,#ffffff,transparent)] shadow-[0_0_20px_4px_rgba(222,222,217,0.5)]" /></div>
+                <span className="js-flash absolute inset-[15%] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.75),transparent_65%)] opacity-0 mix-blend-screen" />
+              </div>
               <div aria-hidden="true" className="js-trimmer pointer-events-none invisible absolute inset-0 z-20 opacity-0">
-                <span className="js-cut-a absolute left-0 top-[3%] h-[47%] w-px bg-[linear-gradient(transparent,#deded9,transparent)] opacity-0 shadow-[0_0_18px_3px_rgba(222,222,217,0.45)]" />
-                <div className="absolute left-0 top-[27%] w-[46%] -translate-x-full -translate-y-1/2 -rotate-3 drop-shadow-[0_24px_24px_rgba(0,0,0,0.8)]">
-                  <Trimmer />
+                <div className="absolute left-0 top-0 w-[54%] -translate-x-1/2 -translate-y-1/2">
+                  <div className="js-tool relative rotate-45 drop-shadow-[0_24px_24px_rgba(0,0,0,0.8)]">
+                    <span className="js-trail absolute right-[70%] top-[32%] h-[36%] w-full bg-[linear-gradient(to_right,transparent,rgba(222,222,217,0.7))] opacity-0 blur-md" />
+                    <div className="relative">
+                      <Trimmer />
+                    </div>
+                  </div>
                 </div>
               </div>
               <div aria-hidden="true" className="js-razor pointer-events-none invisible absolute inset-0 z-20 opacity-0">
-                <span className="js-cut-b absolute left-0 top-1/2 h-[47%] w-px bg-[linear-gradient(transparent,#deded9,transparent)] opacity-0 shadow-[0_0_18px_3px_rgba(222,222,217,0.45)]" />
-                <div className="absolute left-0 top-[72%] w-[50%] -translate-y-1/2 rotate-6 drop-shadow-[0_24px_24px_rgba(0,0,0,0.8)]">
-                  <Razor />
+                <div className="absolute left-full top-0 w-[54%] -translate-x-1/2 -translate-y-1/2">
+                  <div className="js-tool relative -rotate-45 drop-shadow-[0_24px_24px_rgba(0,0,0,0.8)]">
+                    <span className="js-trail absolute left-[70%] top-[32%] h-[36%] w-full bg-[linear-gradient(to_left,transparent,rgba(222,222,217,0.7))] opacity-0 blur-md" />
+                    <div className="relative">
+                      <Razor />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
