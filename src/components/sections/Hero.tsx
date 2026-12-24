@@ -10,9 +10,6 @@ import { Razor, Trimmer } from "./HeroTools.";
 
 const BOOKING_URL = "https://sites.appbarber.com.br/ousebarbearialt-0vas";
 
-const GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
-
 function Logo({ alt = "" }: { alt?: string }) {
   return (
     <Image
@@ -37,6 +34,7 @@ export default function Hero({ media }: HeroProps) {
 
   useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const el = root.current;
     if (!el) return;
 
@@ -135,10 +133,9 @@ export default function Hero({ media }: HeroProps) {
         <div aria-hidden="true" className="js-bg pointer-events-none absolute inset-0">
           {media && <div className="absolute inset-0 opacity-25 grayscale">{media}</div>}
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_72%_40%,#1c1c1c_0%,#141414_35%,#0c0c0c_72%)]" style={{ opacity: media ? 0.82 : 1 }} />
-          <div className="js-light absolute -top-10 left-[25%] h-full w-[95%] bg-[conic-gradient(from_155deg_at_50%_0%,transparent_0deg,rgba(222,222,217,0.11)_25deg,transparent_50deg)] blur-2xl lg:left-[38%] lg:w-[68%]" />
+          <div className="js-light absolute -top-10 left-[25%] h-full w-[95%] bg-[conic-gradient(from_155deg_at_50%_0%,transparent_0deg,rgba(222,222,217,0.11)_25deg,transparent_50deg)] lg:left-[38%] lg:w-[68%]" />
           <div className="js-sweep absolute inset-0 bg-[linear-gradient(105deg,transparent_42%,rgba(197,197,193,0.07)_50%,transparent_58%)]" />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(to_top,#0c0c0c,transparent)]" />
-          <div className="absolute inset-0 opacity-[0.07] mix-blend-screen" style={{ backgroundImage: GRAIN }} />
         </div>
 
         <div className="site-container relative grid flex-1 content-center items-center gap-6 py-8 lg:grid-cols-12 lg:gap-4">
@@ -159,14 +156,14 @@ export default function Hero({ media }: HeroProps) {
               </div>
 
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
-                <div className="absolute inset-0 rotate-45"><span className="js-slash absolute left-[-10%] top-1/2 h-0.5 w-[120%] scale-x-0 bg-[linear-gradient(to_right,transparent,#ffffff,transparent)] shadow-[0_0_20px_4px_rgba(222,222,217,0.5)]" /></div>
-                <div className="absolute inset-0 -rotate-45"><span className="js-slash absolute left-[-10%] top-1/2 h-0.5 w-[120%] scale-x-0 bg-[linear-gradient(to_right,transparent,#ffffff,transparent)] shadow-[0_0_20px_4px_rgba(222,222,217,0.5)]" /></div>
-                <span className="js-flash absolute inset-[15%] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.75),transparent_65%)] opacity-0 mix-blend-screen" />
+                <div className="absolute inset-0 rotate-45"><span className="js-slash absolute left-[-10%] top-1/2 h-0.5 w-[120%] scale-x-0 bg-[linear-gradient(to_right,transparent,#ffffff,transparent)]" /></div>
+                <div className="absolute inset-0 -rotate-45"><span className="js-slash absolute left-[-10%] top-1/2 h-0.5 w-[120%] scale-x-0 bg-[linear-gradient(to_right,transparent,#ffffff,transparent)]" /></div>
+                <span className="js-flash absolute inset-[15%] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.75),transparent_65%)] opacity-0" />
               </div>
               <div aria-hidden="true" className="js-trimmer pointer-events-none invisible absolute inset-0 z-20 opacity-0">
                 <div className="absolute left-0 top-0 w-[54%] -translate-x-1/2 -translate-y-1/2">
-                  <div className="js-tool relative rotate-45 drop-shadow-[0_24px_24px_rgba(0,0,0,0.8)]">
-                    <span className="js-trail absolute right-[70%] top-[32%] h-[36%] w-full bg-[linear-gradient(to_right,transparent,rgba(222,222,217,0.7))] opacity-0 blur-md" />
+                  <div className="js-tool relative rotate-45">
+                    <span className="js-trail absolute right-[70%] top-[32%] h-[36%] w-full bg-[linear-gradient(to_right,transparent,rgba(222,222,217,0.7))] opacity-0" />
                     <div className="relative">
                       <Trimmer />
                     </div>
@@ -175,8 +172,8 @@ export default function Hero({ media }: HeroProps) {
               </div>
               <div aria-hidden="true" className="js-razor pointer-events-none invisible absolute inset-0 z-20 opacity-0">
                 <div className="absolute left-full top-0 w-[54%] -translate-x-1/2 -translate-y-1/2">
-                  <div className="js-tool relative -rotate-45 drop-shadow-[0_24px_24px_rgba(0,0,0,0.8)]">
-                    <span className="js-trail absolute left-[70%] top-[32%] h-[36%] w-full bg-[linear-gradient(to_left,transparent,rgba(222,222,217,0.7))] opacity-0 blur-md" />
+                  <div className="js-tool relative -rotate-45">
+                    <span className="js-trail absolute left-[70%] top-[32%] h-[36%] w-full bg-[linear-gradient(to_left,transparent,rgba(222,222,217,0.7))] opacity-0" />
                     <div className="relative">
                       <Razor />
                     </div>

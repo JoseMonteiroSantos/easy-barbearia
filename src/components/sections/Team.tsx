@@ -1,346 +1,156 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Scissors,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 
 import Container from "@/src/components/ui/Container";
 
-const BOOKING_URL =
-  "https://sites.appbarber.com.br/ousebarbearialt-0vas";
+const BOOKING_URL = "https://sites.appbarber.com.br/ousebarbearialt-0vas";
 
 const professionals = [
-  {
-    name: "Matheus",
-    role: "Barbeiro e empreendedor",
-    experience: "Barbeiro há 9 anos.",
-    image: "/images/professionals/matheus.webp",
-  },
-  {
-    name: "Rafael",
-    role: "Barbeiro e empreendedor",
-    experience: "Barbeiro há 7 anos.",
-    image: "/images/professionals/rafael.webp",
-  },
-  {
-    name: "Davyd",
-    role: "Barbeiro e empreendedor",
-    experience: "Barbeiro há 7 anos.",
-    image: "/images/professionals/davyd.webp",
-  },
+  { name: "Matheus", years: 9, image: "/images/professionals/matheus.webp" },
+  { name: "Rafael", years: 7, image: "/images/professionals/rafael.webp" },
+  { name: "Davyd", years: 7, image: "/images/professionals/davyd.webp" },
 ];
 
 export default function Team() {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+  const [active, setActive] = useState(0);
 
-  const previousProfessional = () => {
-    setActiveIndex((current) =>
-      current === 0 ? professionals.length - 1 : current - 1,
+  // Entrada suave dos cards. Sem JS ou com movimento reduzido, eles já ficam visíveis.
+  useEffect(() => {
+    const ul = list.current;
+    if (!ul || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const cards = Array.from(ul.querySelectorAll<HTMLElement>("article"));
+    cards.forEach((card) => (card.style.opacity = "0"));
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        cards.forEach((card, i) => {
+          card.style.opacity = "";
+          card.animate(
+            [
+              { opacity: 0, transform: "translateY(40px)" },
+              { opacity: 1, transform: "translateY(0)" },
+            ],
+            { duration: 800, delay: i * 140, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" },
+          );
+        });
+      },
+      { threshold: 0.2 },
     );
+    observer.observe(ul);
+
+    return () => {
+      observer.disconnect();
+      cards.forEach((card) => (card.style.opacity = ""));
+    };
+  }, []);
+
+  // Descobre qual card está no centro durante a rolagem no celular
+  const handleScroll = () => {
+    const ul = list.current;
+    if (!ul) return;
+    const center = ul.getBoundingClientRect().left + ul.clientWidth / 2;
+    const distances = Array.from(ul.children, (item) => {
+      const box = item.getBoundingClientRect();
+      return Math.abs(box.left + box.width / 2 - center);
+    });
+    setActive(distances.indexOf(Math.min(...distances)));
   };
 
-  const nextProfessional = () => {
-    setActiveIndex((current) =>
-      current === professionals.length - 1 ? 0 : current + 1,
-    );
+  const goTo = (index: number) => {
+    const ul = list.current;
+    const item = ul?.children[index];
+    if (!ul || !item) return;
+    const box = item.getBoundingClientRect();
+    const offset = box.left - ul.getBoundingClientRect().left - (ul.clientWidth - box.width) / 2;
+    ul.scrollBy({ left: offset, behavior: "smooth" });
   };
-
-  const activeProfessional = professionals[activeIndex];
 
   return (
-    <section
-      id="profissionais"
-      className="overflow-hidden bg-[#eeeeec] py-16 sm:py-20 lg:py-24"
-    >
+    <section id="profissionais" className="overflow-hidden bg-[#141414] py-16 text-[#deded9] sm:py-20 lg:py-24">
       <Container>
-        {/* =====================================================
-            CABEÇALHO
-            ===================================================== */}
-
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-3">
-              <span className="h-px w-7 bg-[#929292]" />
-
-              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#686868]">
+              <span className="h-px w-7 bg-[#8a8a87]" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c5c5c1]">
                 Nossa equipe
               </span>
             </div>
-
-            <h2 className="font-display mt-5 text-[clamp(2.5rem,5vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.05em] text-[#151515]">
+            <h2 className="font-display mt-5 text-[clamp(2.5rem,5vw,4.5rem)] font-extrabold leading-none tracking-[-0.05em]">
               Quem cuida
               <br />
-
-              <span className="text-[#60605d]">
-                do seu estilo.
-              </span>
+              <span className="font-medium text-[#c5c5c1]">do seu estilo.</span>
             </h2>
           </div>
-
-          <p className="max-w-sm text-sm leading-7 text-[#686868] sm:text-right sm:text-[15px]">
-            Profissionais preparados para oferecer um atendimento
-            personalizado em cada detalhe.
+          <p className="max-w-sm text-sm leading-7 text-[#c5c5c1] sm:text-right">
+            Profissionais preparados para oferecer um atendimento personalizado em cada detalhe.
           </p>
         </div>
 
-        {/* =====================================================
-            DESKTOP
-            ===================================================== */}
-
-        <div className="mt-12 hidden grid-cols-3 gap-5 md:grid lg:gap-6">
-          {professionals.map((professional) => (
-            <ProfessionalCard
-              key={professional.name}
-              professional={professional}
-            />
-          ))}
-        </div>
-
-        {/* =====================================================
-            MOBILE
-            ===================================================== */}
-
-        <div className="mt-10 md:hidden">
-          {/* CARD ATIVO */}
-
-          <div
-            key={activeProfessional.name}
-            className="animate-fade-in"
-          >
-            <ProfessionalCard
-              professional={activeProfessional}
-            />
-          </div>
-
-          {/* CONTROLES */}
-
-          <div className="mt-5 flex items-center justify-between">
-            {/* CONTADOR */}
-
-            <div className="flex items-center gap-3">
-              <span className="font-display text-sm font-semibold text-[#151515]">
-                {String(activeIndex + 1).padStart(2, "0")}
-              </span>
-
-              <div className="h-px w-8 bg-[#b8b8b5]" />
-
-              <span className="text-xs text-[#929292]">
-                {String(professionals.length).padStart(2, "0")}
-              </span>
-            </div>
-
-            {/* SETAS */}
-
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={previousProfessional}
-                aria-label="Profissional anterior"
-                className="
-                  flex
-                  h-11
-                  w-11
-                  items-center
-                  justify-center
-                  rounded-full
-                  border
-                  border-[#c9c9c6]
-                  text-[#151515]
-                  transition
-                  active:scale-95
-                "
-              >
-                <ArrowLeft size={17} />
-              </button>
-
-              <button
-                type="button"
-                onClick={nextProfessional}
-                aria-label="Próximo profissional"
-                style={{ color: "#ffffff" }}
-                className="
-                  flex
-                  h-11
-                  w-11
-                  items-center
-                  justify-center
-                  rounded-full
-                  bg-[#111111]
-                  transition
-                  active:scale-95
-                "
-              >
-                <ArrowRight
-                  size={17}
-                  color="#ffffff"
+        <ul
+          ref={list}
+          onScroll={handleScroll}
+          className="no-scrollbar -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 md:mx-0 md:mt-14 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-10"
+        >
+          {professionals.map((person, index) => (
+            <li key={person.name} className={`w-[82%] shrink-0 snap-center sm:w-[55%] md:w-auto ${index === 1 ? "md:translate-y-10" : ""}`}>
+              <article className="group relative aspect-[3/4] overflow-hidden rounded-[4px] bg-[#1c1c1c]">
+                <Image
+                  src={person.image}
+                  alt={`${person.name}, barbeiro da Silva's Barbearia`}
+                  fill
+                  quality={75}
+                  sizes="(max-width: 767px) 85vw, 33vw"
+                  className="object-cover object-top grayscale-[0.35] contrast-[1.08] transition duration-700 ease-out group-hover:scale-[1.04] group-hover:grayscale-0"
                 />
-              </button>
-            </div>
-          </div>
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,#0c0c0c_0%,rgba(12,12,12,0.75)_22%,transparent_52%)]" />
+                <div className="pointer-events-none absolute inset-3 border border-white/15 transition-colors duration-500 group-hover:border-white/45" />
 
-          {/* INDICADORES */}
+                <div className="absolute inset-x-0 bottom-0 p-6">
+                  <h3 className="font-display text-4xl font-extrabold tracking-[-0.04em]">{person.name}</h3>
+                  <p className="mt-1 text-sm text-[#c5c5c1]">{person.years} anos de barbearia</p>
 
-          <div className="mt-6 flex gap-2">
-            {professionals.map((professional, index) => (
-              <button
-                key={professional.name}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                aria-label={`Ver ${professional.name}`}
-                className={`h-1 rounded-full transition-all duration-300 ${
-                  activeIndex === index
-                    ? "w-10 bg-[#151515]"
-                    : "w-5 bg-[#c9c9c6]"
-                }`}
-              />
-            ))}
-          </div>
+                  <a
+                    href={BOOKING_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Agendar horário com ${person.name}`}
+                    style={{ color: "#deded9" }}
+                    className="mt-5 flex min-h-12 items-center justify-between border-t border-white/25 text-xs font-bold uppercase tracking-[0.16em]"
+                  >
+                    Agendar horário
+                    <span className="flex h-10 w-10 items-center justify-center bg-[#deded9] text-[#0c0c0c] transition-transform duration-300 group-hover:-translate-y-1">
+                      <ArrowUpRight size={18} />
+                    </span>
+                  </a>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-6 flex gap-2 md:hidden">
+          {professionals.map((person, index) => (
+            <button
+              key={person.name}
+              type="button"
+              onClick={() => goTo(index)}
+              aria-label={`Ver ${person.name}`}
+              aria-current={active === index}
+              className="flex h-8 items-center"
+            >
+              <span className={`block h-0.5 transition-all duration-300 ${active === index ? "w-10 bg-[#deded9]" : "w-5 bg-white/25"}`} />
+            </button>
+          ))}
         </div>
       </Container>
     </section>
-  );
-}
-
-/* =========================================================
-   CARD DO PROFISSIONAL
-   ========================================================= */
-
-type Professional = {
-  name: string;
-  role: string;
-  experience: string;
-  image: string;
-};
-
-function ProfessionalCard({
-  professional,
-}: {
-  professional: Professional;
-}) {
-  return (
-    <article className="group overflow-hidden rounded-[1.75rem] bg-[#151515]">
-      {/* =====================================================
-          FOTO
-          ===================================================== */}
-
-      <div className="relative aspect-[4/5] overflow-hidden">
-        <Image
-          src={professional.image}
-          alt={`${professional.name} - ${professional.role} da Silva's Barbearia`}
-          fill
-          sizes="(max-width: 768px) 100vw, 33vw"
-          className="
-            object-cover
-            transition-transform
-            duration-700
-            ease-out
-            group-hover:scale-[1.025]
-          "
-        />
-
-        {/* SOMBREAMENTO */}
-
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-black/5" />
-
-        {/* BADGE */}
-
-        <div className="absolute left-5 top-5">
-          <span
-            style={{ color: "#ffffff" }}
-            className="
-              inline-flex
-              items-center
-              gap-2
-              rounded-full
-              border
-              border-white/20
-              bg-black/30
-              px-3
-              py-2
-              text-[9px]
-              font-semibold
-              uppercase
-              tracking-[0.16em]
-              backdrop-blur-md
-            "
-          >
-            <Scissors
-              size={11}
-              color="#ffffff"
-            />
-
-            Silva&apos;s Team
-          </span>
-        </div>
-
-        {/* =====================================================
-            INFORMAÇÕES
-            ===================================================== */}
-
-        <div className="absolute inset-x-0 bottom-0 p-6 lg:p-7">
-          <span
-            style={{ color: "rgba(255,255,255,0.6)" }}
-            className="text-[9px] font-semibold uppercase tracking-[0.18em]"
-          >
-            {professional.role}
-          </span>
-
-          <h3
-            style={{ color: "#ffffff" }}
-            className="font-display mt-2 text-3xl font-semibold tracking-[-0.04em] lg:text-4xl"
-          >
-            {professional.name}
-          </h3>
-
-          {/* EXPERIÊNCIA */}
-
-          <div className="mt-3 flex items-center gap-3">
-            <span className="h-px w-6 bg-white/40" />
-
-            <p
-              style={{ color: "rgba(255,255,255,0.72)" }}
-              className="text-sm font-medium"
-            >
-              {professional.experience}
-            </p>
-          </div>
-
-          {/* CTA */}
-
-          <div className="mt-6 border-t border-white/15 pt-5">
-            <a
-              href={BOOKING_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "#111111" }}
-              className="
-                inline-flex
-                h-11
-                items-center
-                justify-center
-                gap-2
-                rounded-full
-                bg-[#dededb]
-                px-5
-                text-xs
-                font-semibold
-                transition
-                duration-200
-                hover:bg-white
-              "
-            >
-              <CalendarDays size={15} />
-
-              Agendar horário
-            </a>
-          </div>
-        </div>
-      </div>
-    </article>
   );
 }
